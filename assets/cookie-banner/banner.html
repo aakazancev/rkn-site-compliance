@@ -1,0 +1,61 @@
+<!--
+  Cookie-баннер под 152-ФЗ. Ванильный JS, без зависимостей.
+  Инструкция для Клода:
+  1. Скрипты счётчиков на сайте перевести в отложенный режим:
+     <script type="text/plain" data-consent="analytics"> ...код Яндекс.Метрики... </script>
+     Они НЕ выполнятся, пока пользователь не нажмёт «Принять».
+  2. Этот блок вставить перед </body> на всех страницах
+     (Tilda: блок T123 «HTML-код» в шаблоне; WordPress: хук wp_footer; SPA: переписать компонентом с той же логикой).
+  3. Ссылку в тексте баннера заменить на реальный адрес политики.
+  4. Цвета/шрифты подогнать под дизайн сайта.
+-->
+<div id="cc-banner" role="dialog" aria-label="Использование cookie" style="display:none;position:fixed;left:16px;right:16px;bottom:16px;max-width:560px;margin:0 auto;z-index:99999;background:#fff;color:#1a1a1a;border-radius:12px;box-shadow:0 8px 32px rgba(0,0,0,.18);padding:20px;font:14px/1.5 system-ui,sans-serif;">
+  <p style="margin:0 0 12px;">
+    Мы используем cookie и метрические программы для аналитики и улучшения сайта.
+    Подробности — в <a href="/privacy#cookies" target="_blank" style="color:inherit;">Политике обработки персональных данных</a>.
+    Вы можете отказаться — сайт продолжит работать.
+  </p>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;">
+    <button id="cc-accept" style="flex:1;min-width:120px;padding:10px 16px;border:0;border-radius:8px;background:#1a1a1a;color:#fff;cursor:pointer;font:inherit;">Принять</button>
+    <button id="cc-decline" style="flex:1;min-width:120px;padding:10px 16px;border:1px solid #ccc;border-radius:8px;background:transparent;color:inherit;cursor:pointer;font:inherit;">Отклонить</button>
+  </div>
+</div>
+<script>
+(function () {
+  var KEY = 'cookie_consent_v1';
+  var banner = document.getElementById('cc-banner');
+
+  function activateScripts() {
+    // Выполняем отложенные скрипты счётчиков
+    document.querySelectorAll('script[type="text/plain"][data-consent]').forEach(function (old) {
+      var s = document.createElement('script');
+      if (old.src) { s.src = old.src; } else { s.textContent = old.textContent; }
+      for (var i = 0; i < old.attributes.length; i++) {
+        var a = old.attributes[i];
+        if (a.name !== 'type' && a.name !== 'data-consent') s.setAttribute(a.name, a.value);
+      }
+      old.parentNode.replaceChild(s, old);
+    });
+  }
+
+  function save(choice) {
+    try {
+      localStorage.setItem(KEY, JSON.stringify({ choice: choice, ts: new Date().toISOString() }));
+    } catch (e) { /* приватный режим — просто скрываем на сессию */ }
+    banner.style.display = 'none';
+    if (choice === 'accepted') activateScripts();
+  }
+
+  var stored = null;
+  try { stored = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
+
+  if (stored && stored.choice === 'accepted') {
+    activateScripts();
+  } else if (!stored) {
+    banner.style.display = 'block';
+    document.getElementById('cc-accept').addEventListener('click', function () { save('accepted'); });
+    document.getElementById('cc-decline').addEventListener('click', function () { save('declined'); });
+  }
+  // stored.choice === 'declined' → ничего не грузим и баннер не показываем
+})();
+</script>
