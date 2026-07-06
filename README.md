@@ -23,7 +23,7 @@ git clone https://github.com/aakazancev/rkn-site-compliance .claude/skills/rkn-s
 git clone https://github.com/aakazancev/rkn-site-compliance ~/.claude/skills/rkn-site-compliance
 ```
 
-**Claude.ai / Desktop** — взять `rkn-site-compliance.skill` из [Releases] и сохранить через кнопку Save skill, либо упаковать самому из этого репозитория.
+**Claude.ai / Desktop** — взять `rkn-site-compliance.skill` из [Releases](https://github.com/aakazancev/rkn-site-compliance/releases) и сохранить через кнопку Save skill, либо упаковать самому из этого репозитория.
 
 ## Использование
 
